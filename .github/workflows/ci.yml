@@ -1,0 +1,48 @@
+name: CI Pipeline
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Backend Dependencies
+        run: |
+          cd backend-fastapi
+          pip install -r requirements.txt
+
+      - name: Backend Syntax Check
+        run: |
+          cd backend-fastapi
+          python -m py_compile main.py
+
+  node:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Gateway
+        run: |
+          cd gateway-node
+          npm install
+
+      - name: Install Frontend
+        run: |
+          cd frontend-react
+          npm install

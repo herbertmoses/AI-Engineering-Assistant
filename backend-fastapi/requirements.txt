@@ -1,0 +1,8 @@
+faiss-cpu
+fastapi
+uvicorn
+numpy
+ollama
+pydantic
+Requests
+sentence_transformers
