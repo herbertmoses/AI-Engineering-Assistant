@@ -10,12 +10,41 @@ function App() {
   const [query, setQuery] = useState("");
   const [response, setResponse] = useState(null);
   const [metrics, setMetrics] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-  const askAI = async () => {
-    const res = await axios.post("http://localhost:3001/ask", { query });
-    setResponse(res.data.data || res.data);
-    loadMetrics();
-  };
+//   const askAI = async () => {
+//     const res = await axios.post("http://localhost:3001/ask", { query });
+//     setResponse(res.data.data || res.data);
+//     loadMetrics();
+//   };
+    const askAI = async () => {
+    if (!query.trim() || loading) {
+        return;
+    }
+
+    setLoading(true);
+
+    try {
+        const res = await axios.post(
+            "http://localhost:3001/ask",
+            { query }
+        );
+
+        setResponse(res.data.data || res.data);
+        loadMetrics();
+
+    } catch (err) {
+        console.error("AI request error:", err);
+
+        setResponse({
+            answer: "Sorry, an error occurred while getting the AI response."
+        });
+
+    } finally {
+        setLoading(false);
+        }
+    };
+
 
 //   const loadMetrics = async () => {
 //     const res = await axios.get("http://localhost:8001/metrics");
@@ -58,7 +87,20 @@ function App() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ask something..."
           />
-          <button onClick={askAI}>Ask AI</button>
+{/*           <button onClick={askAI}>Ask AI</button> */}
+            <button
+                onClick={askAI}
+                disabled={loading}
+            >
+                {loading ? "Loading..." : "Ask AI"}
+            </button>
+
+            {loading && (
+            <div className="loading">
+                <div className="spinner"></div>
+                <span>AI is processing your request...</span>
+            </div>
+        )}
 
 {/*           {response.cached && <p> Served from cache </p>} */}
 {/*           {response && ( */}

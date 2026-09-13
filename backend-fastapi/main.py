@@ -243,7 +243,54 @@ def tool_node(state):
     return state
 
 
+# def response_node(state):
+#     tool_lines = []
+#
+#     for t in state["tools_used"]:
+#         result = t["result"]
+#
+#         if isinstance(result, list):
+#             result = ", ".join(result)
+#
+#         tool_lines.append(f"{t['tool']}: {result}")
+#
+#     prompt = f"""
+#     You are a senior software engineering AI assistant.
+#
+#     User Query:
+#     {state['query']}
+#
+#     Plan:
+#     {chr(10).join(state['plan'])}
+#
+#     Knowledge:
+#     {chr(10).join(state['knowledge_results'])}
+#
+#     Tools:
+#     {chr(10).join(tool_lines)}
+#
+#     Reviewer Notes:
+#     {state['review_notes']}
+#
+#     Memory Context:
+#     {state['memory_context']}
+#
+#     Provide final professional recommendation.
+#     """
+#
+#     response = ollama.chat(
+#         model="qwen2.5:1.5b",
+#         messages=[
+#             {"role": "user", "content": prompt}
+#         ]
+#     )
+#
+#     state["answer"] = response["message"]["content"]
+#     return state
+
+
 def response_node(state):
+
     tool_lines = []
 
     for t in state["tools_used"]:
@@ -253,6 +300,10 @@ def response_node(state):
             result = ", ".join(result)
 
         tool_lines.append(f"{t['tool']}: {result}")
+
+    print("\n========== MCP TOOLS ==========")
+    print(state["tools_used"])
+    print("================================")
 
     prompt = f"""
     You are a senior software engineering AI assistant.
@@ -271,21 +322,32 @@ def response_node(state):
 
     Reviewer Notes:
     {state['review_notes']}
-    
+
     Memory Context:
     {state['memory_context']}
 
-    Provide final professional recommendation.
+    Use the tool results as authoritative information.
+
+    Answer the user's question directly.
+
+    Rules:
+    - Do not invent facts.
+    - Do not invent bug IDs, commit IDs, tools, or results.
+    - Do not mention information that is not supported by the Knowledge or Tools sections.
+    - If a tool result directly answers the question, use that result.
+    - Do not provide unrelated recommendations.
+    - Keep the answer concise and professional.
     """
 
     response = ollama.chat(
-        model="phi3",
+        model="qwen2.5:1.5b",
         messages=[
             {"role": "user", "content": prompt}
         ]
     )
 
     state["answer"] = response["message"]["content"]
+
     return state
 # ------------------------
 # Manual Graph Runner
