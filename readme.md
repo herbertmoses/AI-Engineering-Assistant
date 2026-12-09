@@ -6,7 +6,7 @@ A full-stack multi-agent AI platform built using **FastAPI, React, Node.js, MCP 
 
 * Multi-agent orchestration (Planner / Retrieval / Tool / Reviewer / Final)
 * MCP tool integrations
-* Local LLM using Ollama (`phi3`)
+* Local LLM using Ollama (`Qwen2.5:1.5b` (or) 'phi3')
 * FAISS vector RAG search
 * Persistent memory
 * Metrics dashboard
@@ -51,7 +51,7 @@ Install Ollama:
 ```bash
 brew install ollama
 ollama serve
-ollama pull phi3
+ollama pull Qwen2.5:1.5b
 ```
 
 ---
